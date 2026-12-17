@@ -1,0 +1,28 @@
+{
+  "config": {
+    "seed": 42,
+    "randomization": "paired",
+    "count": 2,
+    "length": 6,
+    "width": 240,
+    "height": 80,
+    "font": null,
+    "font_size": 36,
+    "difficulty": "hard",
+    "rotation": 30,
+    "distortion": 0.24,
+    "noise": 360,
+    "lines": 5,
+    "spacing": -4
+  },
+  "samples": [
+    {
+      "image": "000000.png",
+      "expected": "XAJI0Y"
+    },
+    {
+      "image": "000001.png",
+      "expected": "BHSAHX"
+    }
+  ]
+}
