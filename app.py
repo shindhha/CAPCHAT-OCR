@@ -14,6 +14,7 @@ from PIL import Image, ImageFont
 from captcha import STYLES, Style, generate
 from compare import render as render_comparison
 from ocr import OCRError, Preprocessing, recognize
+from web_results import dashboard
 
 
 FIELDS = {
@@ -120,7 +121,7 @@ button {{background:#173f67;color:white;align-self:end;cursor:pointer}}
 section {{grid-column:1/-1}}
 img {{display:block;max-width:100%;height:auto}}
 </style>
-<main><h1>Synthetic CAPTCHA lab</h1><p><a href="/results">View evaluation results</a></p>
+<main><h1>Synthetic CAPTCHA lab</h1><p><a href="/statistics">Benchmark statistics</a> · <a href="/results">Basic report comparison</a></p>
 <form><label>Difficulty<select name="difficulty">{options}</select></label>
 {''.join(controls)}<button name="action" value="new">New CAPTCHA</button>
 <button name="action" value="generate">Generate with seed</button>
@@ -174,6 +175,8 @@ def results_page(environ):
 
 
 def application(environ, start_response):
+    if environ["PATH_INFO"] in ("/statistics", "/statistics/example", "/statistics/analyze"):
+        return dashboard(environ, start_response)
     if environ["PATH_INFO"] == "/results":
         status, body = results_page(environ)
     elif environ["PATH_INFO"] != "/":
