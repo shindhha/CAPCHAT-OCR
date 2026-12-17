@@ -90,33 +90,28 @@ effect. To replay input pixels, keep the seed, generator code, Python and Pillow
 versions fixed. Keep Tesseract and its English model fixed when comparing
 recognition results. Timing varies between runs.
 
-## Standalone Windows results viewer
+## Browser statistics dashboard
 
-Download `CAPCHAT-Results-Viewer-Windows-x64` from a successful
-[Windows build](https://github.com/shindhha/CAPCHAT-OCR/actions/workflows/build-windows-viewer.yml)
-(sign in to GitHub for Actions artifacts), or use the executable attached to a
-[Windows viewer release](https://github.com/shindhha/CAPCHAT-OCR/releases).
-Unzip the artifact, open `CAPCHAT-Results-Viewer.exe`, and select one or more
-saved JSON reports. The build also includes the seed 42 report as an example.
-No Python, Tesseract, browser server, or internet connection is required to use
-the viewer. The executable is unsigned. It only reads and summarizes results;
-it does not generate challenges, run recognition, or interact with websites.
+Start the existing local app with `python app.py` and open
+`http://127.0.0.1:8000/statistics`. Choose **Load seed 42 example** to see
+34 conditions and 680 recorded attempts, or select several saved JSON reports
+(up to 32 MB total) and choose **Analyze selected files**.
 
-The viewer accepts batch benchmark JSON and individual scoring reports.
-It reports exact matches, attempt counts, per-image mean character similarity,
-and median and nearest-rank p95 processing time over timed attempts. Select a
-row to see its settings and its exact-match rate with a 95% Wilson interval.
-Sessions with explicit matching engine and condition settings are grouped across
-seeds; duplicate source-pixel hashes within a group are counted once. When a
-duplicate has different timings, the first observation is retained. Conflicting
-outcomes are flagged. Reports without a named OCR method stay separate, and
-missing image hashes are flagged. Conditions may share images: their total is
-not the number of unique images, and the intervals assume independent attempts
-within each condition. Comparing interval overlap is not a paired significance test.
+The dashboard works with batch benchmark JSON and individual scoring reports.
+It reports exact matches with Wilson 95% confidence intervals, attempt counts,
+mean character similarity, and median and nearest-rank p95 processing time
+over timed attempts. Matching configurations can be grouped across seeds.
+Duplicate source-pixel hashes within a group are counted once; conflicting
+outcomes are flagged. If a duplicate has different timings, the first is used.
+Reports without recognition-method provenance stay separate.
 
-The GitHub workflow packages and smoke-tests the Windows x64 executable.
-A pushed tag matching `viewer-v*` publishes the verified executable and example
-report to GitHub Releases. Ordinary builds produce downloadable Actions artifacts.
+Conditions can share images: their total is not an independent sample size.
+The intervals assume independent attempts within each condition and are not a
+paired significance test. **Download stats JSON** exports the computed summary.
+
+The dashboard calculates statistics on the local server from saved results;
+it does not run OCR, contact websites, or save the imported reports. No
+Windows executable is needed.
 
 ## Research and methodology references
 

@@ -103,8 +103,23 @@ def add_report(groups, report, origin, source):
             group.times.append(ms)
 
 
-def summarize_files(paths):
+def summarize_documents(documents):
     groups = {}
+    for number, (name, data) in enumerate(documents, 1):
+        try:
+            if not isinstance(data, dict):
+                raise ValueError("Expected a report object")
+            reports = data.get("reports", [data])
+            if not isinstance(reports, list) or not reports:
+                raise ValueError("Expected at least one report")
+            for index, report in enumerate(reports, 1):
+                add_report(groups, report, [number, index], name)
+        except (ValueError, TypeError, KeyError) as error:
+            raise ValueError(f"{name}: {error}") from error
+    return [group.summarize() for group in groups.values()]
+
+
+def read_documents(paths):
     seen_files = set()
     for path in paths:
         path = Path(path).resolve()
@@ -114,13 +129,10 @@ def summarize_files(paths):
         try:
             with path.open(encoding="utf-8-sig") as file:
                 data = json.load(file)
-            if not isinstance(data, dict):
-                raise ValueError("Expected a report object")
-            reports = data.get("reports", [data])
-            if not isinstance(reports, list) or not reports:
-                raise ValueError("Expected at least one report")
-            for index, report in enumerate(reports, 1):
-                add_report(groups, report, [str(path), index], path.name)
-        except (OSError, ValueError, TypeError, KeyError) as error:
+        except (OSError, ValueError) as error:
             raise ValueError(f"{path.name}: {error}") from error
-    return [group.summarize() for group in groups.values()]
+        yield path.name, data
+
+
+def summarize_files(paths):
+    return summarize_documents(read_documents(paths))
